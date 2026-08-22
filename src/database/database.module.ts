@@ -11,6 +11,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
             password: process.env.PASSWORD,
             database: process.env.DB_NAME,
             autoLoadEntities: true,
+            entities: [],
             synchronize: true,
         }),
     ],
