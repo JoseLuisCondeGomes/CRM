@@ -1,18 +1,25 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { checkIfDatabaseExists } from './database.initializer';
 
 @Module({
     imports: [
-        TypeOrmModule.forRoot({
-            type: 'postgres',
-            host: process.env.DB_HOST,
-            port: Number(process.env.BD_PORT),
-            username: process.env.DB_USERNAME,
-            password: process.env.PASSWORD,
-            database: process.env.DB_NAME,
-            autoLoadEntities: true,
-            entities: [],
-            synchronize: true,
+        TypeOrmModule.forRootAsync({
+            useFactory: async () => {
+                await checkIfDatabaseExists();
+
+                return {
+                    type: 'postgres',
+                    host: process.env.DB_HOST,
+                    port: Number(process.env.DB_PORT),
+                    username: process.env.DB_USERNAME,
+                    password: process.env.DB_PASSWORD,
+                    database: process.env.DB_NAME,
+                    autoLoadEntities: true,
+                    entities: [__dirname + '/**/*.entity{.ts,.js}'],
+                    synchronize: true,
+                };
+            },
         }),
     ],
 })
