@@ -1,26 +1,34 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { checkIfDatabaseExists } from './database.initializer';
+import { DatabaseInitializer } from './database.initializer';
+import { ConfigService } from '@nestjs/config';
+import { DatabaseInitializerModule } from './database-initializer.module';
 
 @Module({
     imports: [
+        DatabaseInitializerModule,
         TypeOrmModule.forRootAsync({
-            useFactory: async () => {
-                await checkIfDatabaseExists();
+            imports: [DatabaseInitializerModule],
+            inject: [ConfigService, DatabaseInitializer],
+            useFactory: async (
+                configService: ConfigService,
+                databaseInitializer: DatabaseInitializer,
+            ) => {
+                await databaseInitializer.initialize();
 
                 return {
                     type: 'postgres',
-                    host: process.env.DB_HOST,
-                    port: Number(process.env.DB_PORT),
-                    username: process.env.DB_USERNAME,
-                    password: process.env.DB_PASSWORD,
-                    database: process.env.DB_NAME,
-                    autoLoadEntities: true,
-                    entities: [__dirname + '/**/*.entity{.ts,.js}'],
+                    host: configService.getOrThrow<string>('DB_HOST'),
+                    port: Number(configService.getOrThrow<string>('DB_PORT')),
+                    username: configService.getOrThrow<string>('DB_USERNAME'),
+                    password: configService.getOrThrow<string>('DB_PASSWORD'),
+                    database: configService.getOrThrow<string>('DB_NAME'),
+                    entities: [__dirname + '/../**/*.entity{.ts,.js}'],
                     synchronize: true,
                 };
             },
         }),
     ],
+    providers: [DatabaseInitializer],
 })
 export class DatabaseModule {}
