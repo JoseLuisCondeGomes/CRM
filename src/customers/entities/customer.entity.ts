@@ -9,7 +9,7 @@ import {
 import { User } from '../../users/entities/user.entity';
 import { BusinessOportunities } from '../../business-opportunities/entities/business-opportunities.entity';
 
-@Entity('customer')
+@Entity('customers')
 export class Customer {
     @PrimaryGeneratedColumn('uuid')
     id: string;
@@ -27,6 +27,7 @@ export class Customer {
     birthDate: Date;
 
     @ManyToOne(() => User, (user) => user.customers)
+    @JoinColumn({ name: 'user_id' })
     user: User;
 
     @OneToMany(
