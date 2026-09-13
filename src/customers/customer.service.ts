@@ -1,0 +1,31 @@
+import { Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { CreateCustomerDto } from './dto/create-customer.dto';
+import { Customer } from './entities/customer.entity';
+
+@Injectable()
+export class CustomerService {
+    constructor(private readonly dataSource: DataSource) {}
+
+    async create(customer: CreateCustomerDto) {
+        try {
+            await this.dataSource
+                .createQueryBuilder()
+                .insert()
+                .into(Customer)
+                .values([
+                    {
+                        id: crypto.randomUUID(),
+                        name: customer.name,
+                        surnames: customer.surnames,
+                        address: customer.address,
+                        birthDate: customer.birthDate,
+                        user: { id: customer.userUuid },
+                    },
+                ])
+                .execute();
+        } catch (error) {
+            console.error(error);
+        }
+    }
+}
