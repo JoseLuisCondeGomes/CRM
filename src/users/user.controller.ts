@@ -28,6 +28,11 @@ export class UserController {
         return await this.userService.findAll();
     }
 
+    @Get(':uuid')
+    async getByUuid(@Param('uuid') uuid: string): Promise<User> {
+        return await this.userService.findByUuid(uuid);
+    }
+
     @Patch(':uuid')
     async updateUser(
         @Param('uuid') uuid: string,

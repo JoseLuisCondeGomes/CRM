@@ -56,6 +56,25 @@ export class UserService {
         }
     }
 
+    async findByUuid(uuid: string) {
+        try {
+            const user = await this.dataSource
+                .getRepository(User)
+                .createQueryBuilder('user')
+                .where('user.id = :uuid', { uuid })
+                .getOne();
+
+            if (!user) {
+                throw new NotFoundException(`User with id ${uuid} not found`);
+            }
+
+            return user;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
     async update(
         uuid: string,
         user: UpdateUserDto,
