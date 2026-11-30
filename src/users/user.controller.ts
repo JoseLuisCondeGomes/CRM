@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Delete,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Patch,
+    Post,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User } from './entities/user.entity';
@@ -17,11 +27,18 @@ export class UserController {
     async getAll(): Promise<User[]> {
         return await this.userService.findAll();
     }
+
     @Patch(':uuid')
     async updateUser(
         @Param('uuid') uuid: string,
         @Body() updateUserDto: UpdateUserDto,
     ) {
         await this.userService.update(uuid, updateUserDto);
+    }
+
+    @Delete(':uuid')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    async remove(@Param('uuid') uuid: string): Promise<void> {
+        await this.userService.remove(uuid);
     }
 }

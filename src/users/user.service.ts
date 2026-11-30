@@ -7,6 +7,8 @@ import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { DataSource, UpdateResult } from 'typeorm';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { BusinessOportunities } from '../business-opportunities/entities/business-opportunities.entity';
+import { Customer } from '../customers/entities/customer.entity';
 
 type UpdatedUserResponse = Pick<
     User,
@@ -15,11 +17,11 @@ type UpdatedUserResponse = Pick<
 
 @Injectable()
 export class UserService {
-    constructor(private readonly dataSouce: DataSource) {}
+    constructor(private readonly dataSource: DataSource) {}
 
     async create(user: CreateUserDto) {
         try {
-            await this.dataSouce
+            await this.dataSource
                 .createQueryBuilder()
                 .insert()
                 .into(User)
@@ -42,7 +44,7 @@ export class UserService {
 
     async findAll(): Promise<User[]> {
         try {
-            const users: User[] = await this.dataSouce
+            const users: User[] = await this.dataSource
                 .getRepository(User)
                 .createQueryBuilder('user')
                 .getMany();
@@ -73,7 +75,7 @@ export class UserService {
                 );
             }
 
-            const result: UpdateResult = await this.dataSouce
+            const result: UpdateResult = await this.dataSource
                 .createQueryBuilder()
                 .update(User)
                 .set(set)
@@ -87,6 +89,58 @@ export class UserService {
                 throw new NotFoundException(`User with id ${uuid} not found`);
             }
             return updated;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
+    async remove(uuid: string): Promise<void> {
+        try {
+            await this.dataSource.transaction(async (manager) => {
+                const user = await manager
+                    .createQueryBuilder(User, 'user')
+                    .select('user.id')
+                    .where('user.id = :uuid', { uuid })
+                    .getOne();
+
+                if (!user) {
+                    throw new NotFoundException(
+                        `User with id ${uuid} not found`,
+                    );
+                }
+
+                const customers = await manager
+                    .createQueryBuilder(Customer, 'customer')
+                    .select('customer.id')
+                    .where('customer.user = :uuid', { uuid })
+                    .getMany();
+
+                const ids = customers.map((customer) => customer.id);
+
+                if (ids.length > 0) {
+                    await manager
+                        .createQueryBuilder()
+                        .delete()
+                        .from(BusinessOportunities)
+                        .where('customerId IN (:...ids)', { ids })
+                        .execute();
+
+                    await manager
+                        .createQueryBuilder()
+                        .delete()
+                        .from(Customer)
+                        .where('id IN (:...ids)', { ids })
+                        .execute();
+                }
+
+                await manager
+                    .createQueryBuilder()
+                    .delete()
+                    .from(User)
+                    .where('id = :uuid', { uuid })
+                    .execute();
+            });
         } catch (error) {
             console.error(error);
             throw error;
