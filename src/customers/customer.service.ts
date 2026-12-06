@@ -28,4 +28,18 @@ export class CustomerService {
             console.error(error);
         }
     }
+
+    async findAll(): Promise<Customer[]> {
+        try {
+            const customers: Customer[] = await this.dataSource
+                .getRepository(Customer)
+                .createQueryBuilder('customers')
+                .getMany();
+
+            return customers;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
 }
