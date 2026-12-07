@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { Customer } from './entities/customer.entity';
@@ -37,6 +37,25 @@ export class CustomerService {
                 .getMany();
 
             return customers;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
+    async findByUuid(uuid: string) {
+        try {
+            const customer = await this.dataSource
+                .getRepository(Customer)
+                .createQueryBuilder('customer')
+                .where('customer.id = :uuid', { uuid })
+                .getOne();
+
+            if (!customer) {
+                throw new NotFoundException(`User with id ${uuid} not found`);
+            }
+
+            return customer;
         } catch (error) {
             console.error(error);
             throw error;

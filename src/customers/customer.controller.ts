@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { CreateCustomerDto } from './dto/create-customer.dto';
 import { CustomerService } from './customer.service';
 import { Customer } from './entities/customer.entity';
@@ -17,5 +17,8 @@ export class CustomerController {
         return await this.customerService.findAll();
     }
 
-    
+    @Get(':uuid')
+    async getByUuid(@Param('uuid') uuid: string): Promise<Customer> {
+        return await this.customerService.findByUuid(uuid);
+    }
 }
